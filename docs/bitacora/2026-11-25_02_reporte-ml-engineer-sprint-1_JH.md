@@ -5,7 +5,8 @@
 **Rol:** ML Engineer (MLE)  
 **Iniciales:** JH  
 **Sprint:** 1 (24–28 nov) · Segmentos, modelo y `champion`  
-**Rama:** `mle/sprint1-modelo`  
+**Rama:** `mle/sprint1-modelo` · **PR:** [#4](https://github.com/IscoAmariles/MLOps/pull/4) (fusionado) · tests de la API: [#5](https://github.com/IscoAmariles/MLOps/pull/5) → [#8](https://github.com/IscoAmariles/MLOps/pull/8)  
+**Estado:** Fusionado (PR #4). Actualizado el 2026-11-29 (ver sección 8)  
 **Plan ejecutado:** [docs/plan-ml-engineer.md](../plan-ml-engineer.md)
 
 ## 1. Objetivo
@@ -20,7 +21,7 @@ Se trabajó con TDD: primero los tests de cada módulo (rojo) y después el cód
 |---|---|---|---|
 | 9 | `src/features.py` | `renewable_share` (consumo 0 → NaN, igual que el ETL), mapeo ordinal de ingreso desde `config.INCOME_LEVELS`, `Pipeline` con `log1p` opcional y `StandardScaler` | Hecho |
 | 9 | `src/clustering.py` | `evaluate_k` (4 variantes × k = 2…5), `fit_segments` con ids estables (ordenados por share renovable), `segment_report`. Tabla en `reports/clustering_k_selection.csv` | Hecho |
-| 10 | Nombres de segmentos | Propuesta del MLE en `config.SEGMENT_NAMES` y `SEGMENT_DESCRIPTIONS` | **Pendiente de aprobación del PO** |
+| 10 | Nombres de segmentos | Propuesta del MLE en `config.SEGMENT_NAMES`. Aprobada por el PO en [docs/03](../03_Revision_1_Product_Owner.md); descripciones tomadas de [docs/02](../02_Propuesta_Product_Owner.md) | Hecho (aprobado por el PO) |
 | 11.1 | Servidor de MLflow | `mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts` | Hecho |
 | 12 | `src/train.py` | 3 runs en el experimento `green-data-segmentation` con parámetros, F1 macro medio y desviación | Hecho |
 | 13 | `champion` | `models:/green-data-segmentation@champion` → versión 1 (Logistic Regression), carga y predice | Hecho |
@@ -60,6 +61,7 @@ Regla de desempate, fijada antes de entrenar: mayor F1 medio, luego menor desvia
 | Decisión | Motivo |
 |---|---|
 | **Mínimo de 3 países por segmento** (el plan decía "unos 4") | Con 20 países ninguna opción con k = 3 llega a 4: los líderes renovables siempre son 3. La única con mínimo 4 era k = 2 (16 vs 4), poco informativa. CV estratificada de 3 folds funciona con 3. Decidido con Jean el 25 nov |
+| **k = 3 y no k = 4, por interpretabilidad** | En `log_sin_ingreso`, k = 4 tiene un silhouette apenas mayor (0,420 contra 0,410) y también cumple el mínimo de 3 países ([7, 7, 3, 3]). Se eligió k = 3 por interpretabilidad: k = 4 saca del grupo intermedio a Chile, Perú y España (share renovable ≈ 0,34) en un segmento propio de 3 países. Quedan así dos de los cuatro segmentos con solo 3 países y una frontera difícil de explicar frente a "Transición intermedia". k = 3 coincide con la hipótesis del PO, y la diferencia de silhouette (0,01) es despreciable con 20 filas. Observación del SM, agregada el 29 nov |
 | **`income_level` no entra al clustering** | Sin ingreso el silhouette con k = 3 es mejor (0,41 contra 0,40) y los grupos coinciden con la hipótesis del PO. La API lo sigue aceptando y validando (contrato D2), pero el `champion` no lo usa |
 | El `Pipeline` registrado recibe las columnas crudas del contrato D2 | La API pasa los 3 campos tal cual y no reimplementa el escalado |
 | `skops_trusted_types=["src.features.build_features"]` y `code_paths=["src"]` | MLflow 3.18 serializa con skops y exige declarar las funciones propias. `code_paths` permite cargar el modelo en otra máquina |
@@ -79,3 +81,14 @@ Regla de desempate, fijada antes de entrenar: mayor F1 medio, luego menor desvia
 2. **`dev` estaba atrasada respecto a `main`** (el PR #2 se fusionó en `main`). Se abrió el [PR #3](https://github.com/IscoAmariles/MLOps/pull/3) `main → dev`. Esta rama parte de `main`, así que su PR a `dev` muestra también los commits del DE hasta que se fusione el #3.
 3. **Revisión cruzada:** el DE revisa este PR (acuerdo DE ↔ MLE).
 4. **Límites del modelo** (se desarrollan en el paso 24.3): solo 20 países con datos de laboratorio, y los segmentos salen de las mismas variables que el modelo predice, así que un F1 alto es esperable y no demuestra capacidad de generalizar.
+
+## 8. Actualización 2026-11-29 (pendientes de la bitácora 03 del SM)
+
+| Pendiente | Qué se hizo | Estado |
+|---|---|---|
+| PR #3 (`main → dev`) | Fusionado. Desde la bitácora 03 los PR van directo a `main` | Cerrado |
+| Tests de la API (17.3) fuera de `main` | El PR #5 se fusionó en `mle/sprint1-modelo` después del #4. PR [#8](https://github.com/IscoAmariles/MLOps/pull/8) `mle/sprint1-modelo → main`: 41 pasan, 3 omitidos y 3 `xfail` (hasta el 17.1) | En revisión |
+| README: cómo levantar MLflow y entrenar | Nueva sección "Modelo: MLflow y entrenamiento" con el servidor, `python -m src.train` y la verificación con `python -m src.predict` | En revisión |
+| Nombres de segmentos (10) | El PO los aprobó (docs/02 y docs/03). `config.SEGMENT_DESCRIPTIONS` ahora usa sus descripciones | Hecho |
+| k = 4 contra k = 3 | Justificación agregada en la sección 5 y en `config.py`. Se desarrolla en la justificación del paso 24.3 | Hecho |
+| Review 1 (15) | Ensayado: MLflow con los 3 runs y el `champion`, y una predicción local por segmento | Listo |
