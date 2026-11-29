@@ -10,6 +10,8 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
+from src import config
+
 app = FastAPI(
     title="Green Data Segmentation API",
     description="Predice el segmento de un país a partir de su consumo de energía, "
@@ -17,12 +19,8 @@ app = FastAPI(
     version="0.1.0",
 )
 
-IncomeLevel = Literal[
-    "Low income",
-    "Lower middle income",
-    "Upper middle income",
-    "High income",
-]
+# Los niveles válidos salen de config.INCOME_LEVELS (una sola fuente de verdad).
+IncomeLevel = Literal[tuple(config.INCOME_LEVELS)]
 
 
 class PredictionInput(BaseModel):

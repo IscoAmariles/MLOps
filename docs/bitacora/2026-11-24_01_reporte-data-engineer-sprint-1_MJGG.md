@@ -5,7 +5,7 @@
 **Rol:** Data Engineer (DE)  
 **Iniciales:** MJGG  
 **Sprint:** 1 (24–28 nov) · Base del repo, datos y API base  
-**Rama:** `de/sprint1-base` · **PR:** [#2](https://github.com/IscoAmariles/MLOps/pull/2)  
+**Rama:** `de/sprint1-base` · **PR:** [#2](https://github.com/IscoAmariles/MLOps/pull/2) (fusionado en `main`)  
 **Plan ejecutado:** [docs/plan-data-engineer.md](../plan-data-engineer.md)
 
 ## 1. Objetivo
@@ -17,7 +17,7 @@ Dejar lista la base técnica que el resto del equipo necesita para empezar: repo
 | Paso | Tarea | Evidencia | Estado |
 |---|---|---|---|
 | 3 | Rama `dev` creada desde `main` | Rama `dev` en GitHub | Hecho |
-| 3 | Proteger `main` (exigir PR) | GitHub no muestra protección en `main` | **Pendiente** (requiere admin del repo) |
+| 3 | Proteger `main` (exigir PR) | El equipo decidió no protegerla (bitácora 03) | No aplica |
 | 4 | `.gitignore`, archivos base y `.gitkeep` | `.gitignore`, `src/features.py`, `tests/test_api.py`, `.gitkeep` en `app/`, `data/monitoring/`, `.github/workflows/`, `pytest.ini` | Hecho |
 | 5 | Copia del Gold del ETL | `data/raw/gold_final.csv`: 20 filas × 12 columnas, idéntico al del commit `684fba9` del ETL | Hecho |
 | 5 | `requirements.txt` | Python 3.12; `pandas==2.3.2` y `numpy==2.3.2` alineados con el ETL; incluye `streamlit`, `requests` y `httpx` | Hecho |
@@ -59,19 +59,17 @@ Dejar lista la base técnica que el resto del equipo necesita para empezar: repo
 
 | Para | Qué | Estado |
 |---|---|---|
-| ML Engineer | `config.py` y `load_data()` para el paso 9 | Listo al hacer merge del PR #2 a `dev`. Avisar al MLE |
+| ML Engineer | `config.py` y `load_data()` para el paso 9 | Entregado: PR #2 fusionado en `main` |
 | ML Engineer | Agregar `SEGMENT_NAMES` en `config.py` después del paso 10 | Comentario dejado en `config.py` |
-| Product Owner | Esquema D2 y `/health` para empezar Streamlit (paso 17.2) | Listo al hacer merge. Avisar al PO |
+| Product Owner | Esquema D2 y `/health` para empezar Streamlit (paso 17.2) | Entregado: PR #2 fusionado en `main` |
 
 ## 7. Pendientes y alertas para el Scrum Master
 
-1. **El PR #2 apunta a `main`, no a `dev`.** Según los acuerdos del equipo, `main` solo recibe merges desde `dev` al cerrar el sprint. Hay que cambiar la base del PR a `dev`.
-2. **`main` sin protección** (paso 3). Lo activa el dueño del repo o un admin en *Settings → Branches*.
-3. **Prometheus sin verificar en vivo** (paso 8.2). Falta `docker compose up -d` y abrir `localhost:9090`; el target de la API saldrá DOWN hasta que la API corra.
-4. **Ceremonias y coordinación:** Sprint Planning 1 (paso 2, D1–D6), entorno de cada integrante con Python 3.12 (paso 6) y Review y Retro 1 (paso 15).
-5. **D6 (unidades de energía):** sigue pendiente del PO.
-6. **Revisión cruzada:** el PR #2 debe revisarlo el ML Engineer (acuerdo DE ↔ MLE).
+1. **Prometheus sin verificar en vivo** (paso 8.2). Falta `docker compose up -d` y abrir `localhost:9090`; el target de la API saldrá DOWN hasta que la API corra.
+2. **Ceremonias y coordinación:** Sprint Planning 1 (paso 2, D1–D6), entorno de cada integrante con Python 3.12 (paso 6) y Review y Retro 1 (paso 15).
+3. **D6 (unidades de energía):** sigue pendiente del PO.
+4. **Revisión del PR #2:** hecha y registrada en GitHub por el SM (bitácora 03). Quedaron los ajustes del review, que se suben en el PR del Sprint 2.
 
 ## 8. Siguiente sprint (preparado, aún no aplicado)
 
-Para el Sprint 2 ya están preparados los cambios de los pasos 17.1 (API completa con `/predict`, `/metrics` y log de predicciones), 17.4 (tests de `data.py`), 20.2 (CI) y 21 (Grafana). Se aplicarán en una rama nueva desde `dev` una vez se haga merge del PR #2.
+Para el Sprint 2 ya están preparados los cambios de los pasos 17.1 (API completa con `/predict`, `/metrics` y log de predicciones), 17.4 (tests de `data.py`), 20.2 (CI) y 21 (Grafana). Se suben en una rama nueva desde `main`, con PR directo a `main` (decisión del equipo en la bitácora 03).

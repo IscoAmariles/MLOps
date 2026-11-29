@@ -54,9 +54,10 @@ Si tienes encendido el stack de Airflow del ETL, apágalo antes
 
 ## Decisiones del Sprint Planning 1
 
-Se confirman en el paso 2 (detalle en [docs/plan-equipo.md](docs/plan-equipo.md)).
+Son **propuestas** hasta que el equipo las confirme en el Planning (paso 2);
+detalle en [docs/plan-equipo.md](docs/plan-equipo.md).
 
-| # | Decisión | Resultado |
+| # | Decisión | Propuesta |
 |---|---|---|
 | D1 | Qué predice el modelo | Segmento de país creado con KMeans. `Environmental_Status` no es el target. |
 | D2 | Contrato de `/predict` | Entrada: `energy_consumption` (> 0), `renewable_energy` (≥ 0 y ≤ consumo), `income_level` (4 niveles del World Bank). Salida: `segment_id`, `segment_name`. Inválido → 422. |
