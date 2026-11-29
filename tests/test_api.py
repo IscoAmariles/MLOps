@@ -2,10 +2,6 @@
 
 Usan un ``predict_segment`` simulado: no necesitan MLflow ni Docker, así que
 corren en el CI.
-
-Los tests marcados ``xfail`` describen lo que falta del paso 17.1 del DE
-(``/predict`` conectado al modelo y ``/metrics``). Cuando se haga merge de esa
-parte pasan solos; ahí se quita el marcador (``strict`` evita olvidarlo).
 """
 
 import pytest
@@ -13,11 +9,6 @@ from fastapi.testclient import TestClient
 
 import api.main as api_main
 from src import config
-
-PENDIENTE_17_1 = pytest.mark.xfail(
-    reason="Pendiente del paso 17.1 (DE): /predict con predict_segment y /metrics",
-    strict=True,
-)
 
 VALID = {"energy_consumption": 220, "renewable_energy": 200, "income_level": "High income"}
 
@@ -28,8 +19,7 @@ def fake_predict_segment(energy_consumption, renewable_energy, income_level):
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
-    # raising=False: hasta el paso 17.1 api.main todavía no importa predict_segment.
-    monkeypatch.setattr(api_main, "predict_segment", fake_predict_segment, raising=False)
+    monkeypatch.setattr(api_main, "predict_segment", fake_predict_segment)
     # El log de predicciones va a una carpeta temporal, no a data/monitoring.
     monkeypatch.setattr(config, "PREDICTIONS_LOG_PATH", tmp_path / "log.csv")
     return TestClient(api_main.app)
@@ -62,14 +52,12 @@ def test_predict_invalido_422(client, payload):
 
 
 # --- /predict válido y /metrics (paso 17.1) ----------------------------------
-@PENDIENTE_17_1
 def test_predict_valido(client):
     r = client.post("/predict", json=VALID)
     assert r.status_code == 200
     assert r.json() == {"segment_id": 2, "segment_name": config.SEGMENT_NAMES[2]}
 
 
-@PENDIENTE_17_1
 def test_predict_valido_escribe_log(client):
     client.post("/predict", json=VALID)
     client.post("/predict", json={**VALID, "energy_consumption": 0})  # inválido: no cuenta
@@ -77,7 +65,6 @@ def test_predict_valido_escribe_log(client):
     assert len(lines) == 2  # encabezado + 1 predicción válida
 
 
-@PENDIENTE_17_1
 def test_metrics_cuenta_predicciones(client):
     client.post("/predict", json=VALID)
     r = client.get("/metrics")
@@ -91,6 +78,6 @@ def test_modelo_no_disponible_503(client, monkeypatch):
     def broken(*args, **kwargs):
         raise RuntimeError("MLflow caído")
 
-    monkeypatch.setattr(api_main, "predict_segment", broken, raising=False)
+    monkeypatch.setattr(api_main, "predict_segment", broken)
     r = client.post("/predict", json=VALID)
     assert r.status_code == 503
