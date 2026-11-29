@@ -45,9 +45,13 @@ pytest
 # API  ->  http://localhost:8000/docs
 uvicorn api.main:app --port 8000
 
-# Prometheus  ->  http://localhost:9090
+# Prometheus -> http://localhost:9090 | Grafana -> http://localhost:3000 (admin/admin)
 docker compose up -d
 ```
+
+Grafana carga sola la fuente de datos Prometheus y el dashboard
+*Green Data - Predicciones* (`docker/grafana_dashboard.json`).
+La API debe correr en el host en el puerto 8000 para que Prometheus la vea.
 
 Si tienes encendido el stack de Airflow del ETL, apágalo antes
 (`docker compose down` dentro de `airflow/`).

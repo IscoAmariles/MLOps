@@ -1,0 +1,9 @@
+# Carga automática del dashboard exportado (paso 24.4).
+apiVersion: 1
+providers:
+  - name: green-data
+    folder: Green Data
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
