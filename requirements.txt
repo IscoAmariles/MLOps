@@ -19,6 +19,10 @@ prometheus-client==0.26.0
 streamlit==1.67.0
 requests==2.34.2
 
+# Interfaz de usuario (Streamlit)
+streamlit==1.67.0
+requests==2.34.2
+
 # Tests (httpx lo necesita el TestClient de FastAPI)
 pytest==9.2.0
 httpx==0.28.1
