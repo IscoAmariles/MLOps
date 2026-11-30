@@ -1,5 +1,7 @@
-# Monitoreo del proyecto (paso 8.2). Grafana se agrega en el paso 21.
-# Levantar con:  docker compose up -d   ->  http://localhost:9090
+# Monitoreo del proyecto (pasos 8.2 y 21).
+# Levantar con:  docker compose up -d
+#   Prometheus -> http://localhost:9090
+#   Grafana    -> http://localhost:3000  (usuario admin / clave admin)
 services:
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -12,3 +14,22 @@ services:
       # En Docker Desktop (Windows/Mac) ya existe; en Linux hace falta.
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: green-data-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana_dashboard.json:/var/lib/grafana/dashboards/grafana_dashboard.json:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  grafana-data:

@@ -1,0 +1,28 @@
+# CI (paso 20.2): instala dependencias y corre pytest en cada push y PR.
+# No depende de MLflow ni de Docker: los tests de la API usan un modelo simulado.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Correr tests
+        run: pytest -v

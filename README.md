@@ -85,18 +85,23 @@ pytest
 # API  ->  http://localhost:8000/docs
 uvicorn api.main:app --port 8000
 
-# Prometheus  ->  http://localhost:9090
+# Prometheus -> http://localhost:9090 | Grafana -> http://localhost:3000 (admin/admin)
 docker compose up -d
 ```
+
+Grafana carga sola la fuente de datos Prometheus y el dashboard
+*Green Data - Predicciones* (`docker/grafana_dashboard.json`).
+La API debe correr en el host en el puerto 8000 para que Prometheus la vea.
 
 Si tienes encendido el stack de Airflow del ETL, apágalo antes
 (`docker compose down` dentro de `airflow/`).
 
 ## Decisiones del Sprint Planning 1
 
-Se confirman en el paso 2 (detalle en [docs/plan-equipo.md](docs/plan-equipo.md)).
+Son **propuestas** hasta que el equipo las confirme en el Planning (paso 2);
+detalle en [docs/plan-equipo.md](docs/plan-equipo.md).
 
-| # | Decisión | Resultado |
+| # | Decisión | Propuesta |
 |---|---|---|
 | D1 | Qué predice el modelo | Segmento de país creado con KMeans. `Environmental_Status` no es el target. |
 | D2 | Contrato de `/predict` | Entrada: `energy_consumption` (> 0), `renewable_energy` (≥ 0 y ≤ consumo), `income_level` (4 niveles del World Bank). Salida: `segment_id`, `segment_name`. Inválido → 422. |

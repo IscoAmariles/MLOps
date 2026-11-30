@@ -1,0 +1,11 @@
+# Fuente de datos de Grafana (paso 21). Dentro de la red del compose,
+# Prometheus se alcanza por el nombre del servicio, no por localhost.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
