@@ -5,7 +5,7 @@
 **Rol:** ML Engineer (MLE)  
 **Iniciales:** JH  
 **Sprint:** 1 (24–28 nov) · Segmentos, modelo y `champion`  
-**Rama:** `mle/sprint1-modelo` · **PR:** [#4](https://github.com/IscoAmariles/MLOps/pull/4) (fusionado) · tests de la API: [#5](https://github.com/IscoAmariles/MLOps/pull/5) → [#8](https://github.com/IscoAmariles/MLOps/pull/8)  
+**Rama:** `mle/sprint1-modelo` · **PR:** [#4](https://github.com/IscoAmariles/MLOps/pull/4) (fusionado) · tests de la API: [#5](https://github.com/IscoAmariles/MLOps/pull/5) → [#8](https://github.com/IscoAmariles/MLOps/pull/8) (cerrado, reemplazado por el [#10](https://github.com/IscoAmariles/MLOps/pull/10))  
 **Estado:** Fusionado (PR #4). Actualizado el 2026-11-29 (ver sección 8)  
 **Plan ejecutado:** [docs/plan-ml-engineer.md](../plan-ml-engineer.md)
 
@@ -87,8 +87,15 @@ Regla de desempate, fijada antes de entrenar: mayor F1 medio, luego menor desvia
 | Pendiente | Qué se hizo | Estado |
 |---|---|---|
 | PR #3 (`main → dev`) | Fusionado. Desde la bitácora 03 los PR van directo a `main` | Cerrado |
-| Tests de la API (17.3) fuera de `main` | El PR #5 se fusionó en `mle/sprint1-modelo` después del #4. PR [#8](https://github.com/IscoAmariles/MLOps/pull/8) `mle/sprint1-modelo → main`: 41 pasan, 3 omitidos y 3 `xfail` (hasta el 17.1) | En revisión |
-| README: cómo levantar MLflow y entrenar | Nueva sección "Modelo: MLflow y entrenamiento" con el servidor, `python -m src.train` y la verificación con `python -m src.predict` | En revisión |
+| Tests de la API (17.3) fuera de `main` | El PR #5 se fusionó en `mle/sprint1-modelo` después del #4. PR [#8](https://github.com/IscoAmariles/MLOps/pull/8) `mle/sprint1-modelo → main`. Chocaba con el #10 del DE en `tests/test_api.py`; el #10 trajo los tests y quitó los `xfail` al completar el 17.1 | Cerrado, reemplazado por el #10 |
+| README: cómo levantar MLflow y entrenar | Nueva sección "Modelo: MLflow y entrenamiento" con el servidor, `python -m src.train` y la verificación con `python -m src.predict` | Fusionado (PR #9) |
 | Nombres de segmentos (10) | El PO los aprobó (docs/02 y docs/03). `config.SEGMENT_DESCRIPTIONS` ahora usa sus descripciones | Hecho |
 | k = 4 contra k = 3 | Justificación agregada en la sección 5 y en `config.py`. Se desarrolla en la justificación del paso 24.3 | Hecho |
 | Review 1 (15) | Ensayado: MLflow con los 3 runs y el `champion`, y una predicción local por segmento | Listo |
+
+## 9. Actualización 2026-11-29 (Sprints 2 y 3, pendientes del SM)
+
+| Paso | Qué se hizo | Estado |
+|---|---|---|
+| 18 Integración API + `champion` | Con MLflow y la API del `main` actual (PR #10): el alias `champion` apunta a la versión 1. EE. UU. → 0, Colombia → 1 y Noruega → 2, igual que `python -m src.predict`. Los 20 países del Gold salen en su segmento de entrenamiento (20/20), las entradas inválidas devuelven 422, y `/metrics` y el log solo cuentan las válidas | Hecho |
+| 24.3 Justificación del modelo | [docs/justificacion-modelo.md](../justificacion-modelo.md) con 4 capturas de MLflow (`docs/img/mlflow/`), la tabla de los 3 modelos, la regla de desempate, la tabla completa de k probados (incluye por qué no k = 2 ni k = 4) y los límites | En revisión |
