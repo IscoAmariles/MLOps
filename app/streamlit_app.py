@@ -1,7 +1,14 @@
+import sys
+from pathlib import Path
+
 import requests
 import streamlit as st
 
-from src.config import SEGMENT_DESCRIPTIONS
+# `streamlit run app/streamlit_app.py` solo agrega app/ al path de Python.
+# Se agrega la raíz del repo para poder importar src.config.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.config import SEGMENT_DESCRIPTIONS  # noqa: E402
 
 # ---------------------------------------------------------------------
 # Configuración

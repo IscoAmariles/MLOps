@@ -144,8 +144,13 @@ http://127.0.0.1:5000
 ## Terminal 2 - Entrenar y registrar Champion
 
 ```powershell
+$env:PYTHONUTF8 = "1"
 python -m src.train
 ```
+
+> **Windows:** `$env:PYTHONUTF8 = "1"` evita un `UnicodeEncodeError`. MLflow
+> imprime un emoji al cerrar cada run y la consola de Windows (cp1252) no lo
+> puede mostrar. En Linux/Mac no hace falta.
 
 El proceso:
 
@@ -263,6 +268,7 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.
 ## Terminal 2 - Entrenamiento
 
 ```powershell
+$env:PYTHONUTF8 = "1"   # solo Windows; ver la nota de la sección de MLflow
 python -m src.train
 ```
 
@@ -285,8 +291,10 @@ http://localhost:8000/docs
 ## Terminal 4 - Streamlit
 
 ```powershell
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 ```
+
+Abre en http://localhost:8501. Necesita la API encendida (Terminal 3).
 
 ---
 
