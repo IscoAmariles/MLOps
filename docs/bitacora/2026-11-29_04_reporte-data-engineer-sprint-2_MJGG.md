@@ -5,7 +5,7 @@
 **Rol:** Data Engineer (DE)  
 **Iniciales:** MJGG  
 **Sprint:** 2 (1–5 dic) · Servicio y monitoreo  
-**Rama:** `claude/project-thread-itebur` · **PR:** directo a `main` (decisión del equipo, bitácora 03)  
+**Rama:** `claude/project-thread-itebur` · **PR:** [#10](https://github.com/IscoAmariles/MLOps/pull/10), directo a `main` (fusionado)  
 **Origen:** pendientes del DE en la [bitácora 03](2026-11-26_03_seguimiento-scrum-master-sprint-1_FJAJ.md), sección 5
 
 ## 1. Resultado por pendiente
@@ -31,7 +31,7 @@ Instalación limpia con Python 3.12 y `pip install -r requirements.txt`: **52 pa
 | Decisión | Motivo |
 |---|---|
 | Un solo PR con los ajustes del review y el Sprint 2 | Los dos tocan `api/main.py`; separados chocarían entre sí |
-| Incluir el commit de los tests de Jean | Los `xfail` estrictos solo se pueden quitar junto con el paso 17.1. Si el PR #8 se fusiona antes, el contenido es idéntico y no hay conflicto |
+| Incluir el commit de los tests de Jean | Los `xfail` estrictos solo se pueden quitar junto con el paso 17.1. Por eso el PR #8 de Jean chocaba con este en `tests/test_api.py` (el mismo archivo, pero aquí sin `xfail`): había que fusionar uno de los dos. Se fusionó el #10 y el #8 se cerró |
 | Dashboard de Grafana versionado y cargado por provisioning | Cumple de una vez el paso 24.4: un Grafana limpio (`docker compose down -v`) lo vuelve a cargar solo |
 | La API arranca aunque `src.predict` falle al importarse | `/health` y `/docs` siguen funcionando y `/predict` responde 503 con un mensaje que dice qué revisar |
 
@@ -39,4 +39,4 @@ Instalación limpia con Python 3.12 y `pip install -r requirements.txt`: **52 pa
 
 1. **Prometheus y Grafana en vivo** (8.2, 20.1, 21): levantar el compose, ver el target UP con la API corriendo y una predicción en el dashboard.
 2. **Paso 18** (con el MLE): probar `/predict` con el `champion` real y MLflow encendido.
-3. **PR #8 de Jean:** su contenido ya va en este PR; se puede cerrar o fusionar antes sin conflicto.
+3. **PR #8 de Jean:** chocaba con este PR en `tests/test_api.py`. Su contenido quedó en `main` con el #10 y el #8 se cerró. *(Corregido el 2026-11-30: antes decía que se podía fusionar sin conflicto.)*
