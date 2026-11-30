@@ -1,15 +1,8 @@
 # MLOps Green Data
 
-Segmentación de países según su consumo de energía, su energía renovable y su nivel de ingreso, utilizando una arquitectura MLOps compuesta por:
+Segmentación de países según su consumo de energía, su energía renovable y su nivel de ingreso, utilizando una arquitectura MLOps compuesta por versionado de datos, clustering, entrenamiento y registro de modelos en MLflow, una API desarrollada con FastAPI, una interfaz de usuario en Streamlit y monitoreo mediante Prometheus y Grafana.
 
-- Versionado de datos.
-- Clustering y segmentación.
-- Entrenamiento y registro de modelos en MLflow.
-- API REST desarrollada con FastAPI.
-- Interfaz web en Streamlit.
-- Observabilidad mediante Prometheus y Grafana.
-
-> **Aviso:** los datos utilizados provienen de un laboratorio académico y **no corresponden a estadísticas oficiales**.
+> **Aviso:** los datos de energía utilizados en este proyecto son **datos de laboratorio y no estadísticas oficiales**, tal como se indica en el repositorio ETL de origen.
 
 ---
 
@@ -21,7 +14,7 @@ Desarrollar una solución MLOps capaz de clasificar países en segmentos energé
 - Energía renovable.
 - Nivel de ingreso.
 
-La solución permite exponer las predicciones mediante una API, visualizarlas en una interfaz amigable y monitorear su comportamiento mediante herramientas de observabilidad.
+La solución permite exponer predicciones mediante una API, consultarlas desde una interfaz web y monitorear su funcionamiento mediante herramientas de observabilidad.
 
 ---
 
@@ -29,7 +22,7 @@ La solución permite exponer las predicciones mediante una API, visualizarlas en
 
 - Python 3.12
 - Git
-- Docker Desktop (Prometheus y Grafana)
+- Docker Desktop (para Prometheus y Grafana)
 - 4 GB de RAM mínimo
 
 ---
@@ -51,34 +44,6 @@ pip install -r requirements.txt
 
 ---
 
-# Arquitectura
-
-```text
-Green Data ETL
-       ↓
-gold_final.csv
-       ↓
-Clustering (KMeans)
-       ↓
-Segmentos de negocio
-       ↓
-Entrenamiento ML
-       ↓
-MLflow Model Registry
-       ↓
-Alias Champion
-       ↓
-FastAPI
-       ↓
-Streamlit
-       ↓
-Prometheus
-       ↓
-Grafana
-```
-
----
-
 # Datos
 
 | Campo | Valor |
@@ -86,9 +51,9 @@ Grafana
 | Archivo en este repositorio | `data/raw/gold_final.csv` |
 | Registros | 20 países |
 | Columnas | 12 |
-| Origen | Green Data ETL |
+| Repositorio de origen | AndreLopezRendon/Laboratorio-Apache-Airflow- |
 | Commit origen | `684fba9` |
-| Archivo fuente | `data/gold/gold_final.csv` |
+| Archivo fuente | `data/gold/gold_final.csv` (capa Gold) |
 
 El proyecto utiliza una copia local del dataset Gold y no depende de:
 
@@ -104,18 +69,55 @@ src.data.load_data()
 
 ---
 
+# Arquitectura
+
+```text
+Green Data ETL
+       ↓
+gold_final.csv
+       ↓
+Clustering (KMeans)
+       ↓
+Entrenamiento ML
+       ↓
+MLflow Model Registry
+       ↓
+Alias Champion
+       ↓
+FastAPI
+       ├── Streamlit
+       ├── Log CSV
+       └── Prometheus
+               ↓
+            Grafana
+```
+
+## Flujo
+
+1. El dataset Gold del ETL se copia a `data/raw/gold_final.csv`.
+2. Se generan los segmentos mediante KMeans.
+3. Se entrenan varios modelos supervisados.
+4. El mejor modelo se registra en MLflow como `champion`.
+5. FastAPI expone el endpoint `/predict`.
+6. Streamlit consume la API.
+7. La API registra predicciones en CSV.
+8. Prometheus recoge métricas de la API.
+9. Grafana visualiza las métricas.
+
+---
+
 # Modelo: MLflow y Entrenamiento
 
-El modelo Champion no se almacena en Git.
+El modelo `champion` **no se versiona en Git**.
 
-Archivos ignorados:
+Los siguientes archivos están incluidos en `.gitignore`:
 
 ```text
 mlflow.db
 mlartifacts/
 ```
 
-Cada desarrollador genera su propio modelo localmente.
+Cada desarrollador genera localmente el modelo.
 
 El entrenamiento es determinista:
 
@@ -125,7 +127,7 @@ RANDOM_STATE = 42
 
 ---
 
-## Terminal 1 - MLflow
+## Terminal 1 - Servidor MLflow
 
 ```powershell
 mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts
@@ -139,7 +141,7 @@ http://127.0.0.1:5000
 
 ---
 
-## Terminal 2 - Entrenamiento
+## Terminal 2 - Entrenar y registrar Champion
 
 ```powershell
 python -m src.train
@@ -150,13 +152,15 @@ El proceso:
 1. Entrena Logistic Regression.
 2. Entrena Random Forest.
 3. Entrena Gradient Boosting.
-4. Evalúa usando F1 Macro.
+4. Evalúa utilizando F1 Macro.
 5. Selecciona el mejor modelo.
 6. Lo registra como:
 
 ```text
 models:/green-data-segmentation@champion
 ```
+
+Cada ejecución genera una nueva versión del modelo y mueve el alias `champion` a la versión más reciente seleccionada.
 
 ---
 
@@ -185,11 +189,11 @@ python -m src.clustering
 Genera:
 
 - Selección de K.
-- Centroides.
+- Centroides en unidades originales.
 - Distribución por segmento.
 - Cruce con Environmental_Status.
 
-Salida:
+Resultados almacenados en:
 
 ```text
 reports/
@@ -199,9 +203,7 @@ reports/
 
 # Segmentos de Negocio
 
-## Segmento 0
-
-### Grandes consumidores poco renovables
+## Segmento 0 - Grandes consumidores poco renovables
 
 Países con alto consumo energético y baja participación de energía renovable.
 
@@ -218,9 +220,7 @@ Ejemplos:
 
 ---
 
-## Segmento 1
-
-### Transición intermedia
+## Segmento 1 - Transición intermedia
 
 Países con indicadores energéticos intermedios y oportunidades de mejora en sostenibilidad.
 
@@ -238,9 +238,7 @@ Ejemplos:
 
 ---
 
-## Segmento 2
-
-### Líderes renovables
+## Segmento 2 - Líderes renovables
 
 Países con alta participación de energía renovable respecto a su consumo energético.
 
@@ -262,7 +260,7 @@ mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.
 
 ---
 
-## Terminal 2 - Entrenar Champion
+## Terminal 2 - Entrenamiento
 
 ```powershell
 python -m src.train
@@ -270,7 +268,7 @@ python -m src.train
 
 ---
 
-## Terminal 3 - API FastAPI
+## Terminal 3 - API
 
 ```powershell
 uvicorn api.main:app --port 8000
@@ -310,30 +308,62 @@ Grafana:
 http://localhost:3000
 ```
 
-Usuario:
+Credenciales por defecto:
 
 ```text
-admin
+Usuario: admin
+Contraseña: admin
 ```
 
-Contraseña:
+Grafana carga automáticamente:
+
+- La fuente de datos Prometheus.
+- El dashboard **Green Data - Predicciones** definido en:
 
 ```text
-admin
+docker/grafana_dashboard.json
 ```
 
 ---
 
-# Decisiones de Negocio
+## Tests
 
-| ID | Decisión | Resultado |
+```powershell
+pytest
+```
+
+---
+
+## Entorno ETL
+
+Si tienes levantado el stack de Airflow del proyecto ETL, se recomienda apagarlo antes de ejecutar este proyecto:
+
+```powershell
+docker compose down
+```
+
+desde la carpeta:
+
+```text
+airflow/
+```
+
+---
+
+# Decisiones del Sprint Planning 1
+
+Las siguientes decisiones corresponden a las **propuestas definidas para el Sprint Planning 1** y permanecerán en este estado hasta que exista un acta formal de aprobación por parte del equipo.
+
+| ID | Decisión | Propuesta |
 |----|-----------|------------|
-| D1 | Predicción | Segmento energético |
-| D2 | Validaciones | Consumo > 0 y Renovable ≤ Consumo |
-| D3 | Modelo | green-data-segmentation |
-| D4 | Monitoreo | Prometheus + Grafana |
-| D5 | Datos | Copia local de Gold ETL |
-| D6 | Unidades | No documentadas; datos de laboratorio |
+| D1 | Qué predice el modelo | Segmento de país generado mediante KMeans. `Environmental_Status` no es el target. |
+| D2 | Contrato de `/predict` | Entrada: `energy_consumption` (> 0), `renewable_energy` (≥ 0 y ≤ consumo), `income_level` (4 niveles del World Bank). Salida: `segment_id`, `segment_name`. Inválido → HTTP 422. |
+| D3 | Modelo y métrica | Modelo `green-data-segmentation`, alias `champion` y métrica principal F1 Macro. |
+| D4 | Métricas Prometheus | `green_data_prediction_count_total` y `green_data_segment_predictions_total`. |
+| D5 | Origen de los datos | Copia de `gold_final.csv` obtenida del commit `684fba9` del proyecto ETL. |
+| D6 | Unidades de energía | Los datos provienen de un laboratorio académico. No existe una unidad documentada para `Energy_Consumption` ni `Renewable_Energy`. |
+
+> Nota: `Low income` no aparece en los datos de entrenamiento. La API acepta este valor como el nivel ordinal más bajo, pero el modelo no lo ha observado durante el entrenamiento.
 
 ---
 
@@ -364,7 +394,7 @@ POST /predict
 }
 ```
 
-### Validaciones
+### Validación
 
 ```text
 energy_consumption > 0
@@ -401,7 +431,7 @@ HTTP 422
 
 ---
 
-## Registro de Predicciones
+# Registro de Predicciones
 
 Las predicciones válidas deben registrarse en:
 
@@ -417,10 +447,11 @@ Las entradas inválidas no deben generar registros.
 
 ## Prometheus
 
-Métricas:
+Métricas monitoreadas:
 
 ```text
 green_data_prediction_count_total
+
 green_data_segment_predictions_total
 ```
 
@@ -436,20 +467,34 @@ Green Data - Predicciones
 
 Permite visualizar:
 
-- Total de predicciones.
+- Total de predicciones realizadas.
 - Predicciones por segmento.
 - Actividad reciente del sistema.
+
+---
+
+# Guion de Demo
+
+1. Presentación del problema de negocio.
+2. Explicación del origen de los datos.
+3. Revisión del entrenamiento y MLflow.
+4. Ejecución de una predicción para cada segmento.
+5. Prueba de un caso inválido.
+6. Revisión del log CSV.
+7. Visualización de métricas en Prometheus.
+8. Visualización del dashboard en Grafana.
+9. Conclusiones y limitaciones del proyecto.
 
 ---
 
 # Limitaciones
 
 - Dataset limitado a 20 países.
-- Datos de laboratorio utilizados con fines académicos.
+- Datos de laboratorio utilizados únicamente con fines académicos.
 - No existen unidades documentadas para las variables energéticas.
 - No son estadísticas oficiales.
-- El modelo predice segmentos energéticos, no Environmental_Status.
-- El nivel "Low income" es aceptado por la API, aunque no aparece en los datos de entrenamiento.
+- El modelo predice segmentos energéticos y no Environmental_Status.
+- El nivel `Low income` es aceptado por la API, aunque no aparece en los datos de entrenamiento.
 
 ---
 
