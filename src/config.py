@@ -65,16 +65,21 @@ RANDOM_STATE = 42
 REPORTS_DIR = PROJECT_DIR / "reports"
 
 # Elegidos con `python -m src.clustering` (ver reports/clustering_k_selection.csv).
+# k=3 por interpretabilidad: en esta variante k=4 tiene un silhouette apenas mayor
+# (0,420 contra 0,410), pero solo saca del grupo intermedio a Chile, Perú y España
+# en un segmento de 3 países. k=3 coincide con la hipótesis del PO (paso 10).
 CLUSTER_K = 3
-# log1p del consumo + Renewable_Share, sin ingreso: mejor silhouette con k=3 (0,41).
-# income_level se sigue aceptando en /predict (contrato D2), pero no segmenta.
+# log1p del consumo + Renewable_Share, sin ingreso: mejor silhouette entre las
+# variantes con k=3. income_level se sigue aceptando en /predict (contrato D2),
+# pero no segmenta.
 CLUSTER_VARIANT = "log_sin_ingreso"
 # Mínimo de países por segmento. Con 20 países ningún k=3 llega a 4 (los líderes
 # renovables son 3), así que se fijó en 3: es lo que exige CV estratificada de 3 folds.
 MIN_SEGMENT_SIZE = 3
 CV_FOLDS = 3
 
-# Nombres de negocio por segmento (paso 10). PROPUESTA del MLE: los aprueba el PO.
+# Nombres y descripciones de negocio por segmento (paso 10). Aprobados por el PO
+# en docs/02_Propuesta_Product_Owner.md y docs/03_Revision_1_Product_Owner.md.
 # Los ids se ordenan por Renewable_Share medio: 0 = el menos renovable.
 SEGMENT_NAMES = {
     0: "Grandes consumidores poco renovables",
@@ -82,10 +87,8 @@ SEGMENT_NAMES = {
     2: "Líderes renovables",
 }
 SEGMENT_DESCRIPTIONS = {
-    0: "Consumo alto (≈1000 en promedio) y menos del 10 % renovable; "
-    "p. ej. China, EE. UU., India, Alemania.",
-    1: "Consumo moderado (≈280) con una participación renovable media (≈17 %); "
-    "p. ej. Colombia, México, España, Australia.",
-    2: "Consumo bajo (≈95) cubierto en su mayoría por renovables (≈79 %); "
-    "Noruega, Uruguay y Kenia.",
+    0: "Países con alto consumo energético y baja participación renovable.",
+    1: "Países con características energéticas intermedias y oportunidades de "
+    "mejora en sostenibilidad.",
+    2: "Países con una alta participación de energía renovable respecto a su consumo.",
 }

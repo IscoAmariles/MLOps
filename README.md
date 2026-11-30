@@ -36,10 +36,50 @@ pip install -r requirements.txt
 El proyecto usa esta copia y no necesita Airflow, el Postgres del ETL ni la API
 del World Bank (decisión D5). `src/data.py` (`load_data()`) la carga y valida.
 
+## Modelo: MLflow y entrenamiento
+
+El modelo `champion` **no se versiona en el repo** (`mlflow.db` y `mlartifacts/`
+están en `.gitignore`): cada quien lo genera en su máquina. El entrenamiento es
+determinista (`RANDOM_STATE = 42`), así que todos obtienen los mismos segmentos
+y el mismo `champion`.
+
+**Terminal 1: servidor de MLflow** (se deja abierta) → http://127.0.0.1:5000
+
+```powershell
+mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlartifacts
+```
+
+**Terminal 2: entrenar y registrar el `champion`** (con el entorno virtual activo,
+desde la raíz del repo)
+
+```powershell
+python -m src.train
+```
+
+Crea en el experimento `green-data-segmentation` un run por modelo (Logistic
+Regression, Random Forest y Gradient Boosting), elige el mejor por F1 macro y lo
+registra como `models:/green-data-segmentation@champion`. Cada vez que se corre
+crea una versión nueva del modelo y mueve el alias a ella.
+
+Comprobación rápida, con un caso por segmento:
+
+```powershell
+python -m src.predict
+# EE. UU.  -> segment_id 0, Grandes consumidores poco renovables
+# Colombia -> segment_id 1, Transición intermedia
+# Noruega  -> segment_id 2, Líderes renovables
+```
+
+Opcional: `python -m src.clustering` muestra la selección de `k`, los centroides
+en unidades originales y el cruce con `Environmental_Status` (se guarda en `reports/`).
+
+La API, la prueba de aceptación y Streamlit necesitan este servidor encendido y
+el `champion` registrado.
+
 ## Cómo correr (borrador, lo completa el PO en el paso 24.1)
 
 ```powershell
-# Tests
+# Tests (no necesitan MLflow ni Docker)
 pytest
 
 # API  ->  http://localhost:8000/docs
